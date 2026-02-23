@@ -75,7 +75,7 @@ const App: React.FC = () => {
     website: "https://nelo.io",
     socialLinks: [
       { platform: 'LinkedIn', url: 'https://linkedin.com/in/nelo' },
-      { platform: 'WhatsApp', url: '+221771234567' }
+      { platform: 'WhatsApp', url: 'https://wa.me/221771234567' }
     ],
     onlineBalance: 450000,
     offlineBalance: 50000,
@@ -221,7 +221,7 @@ const App: React.FC = () => {
     setProfile(updatedProfile);
     storageService.saveProfile(updatedProfile);
     setIsEditingProfile(false);
-    setStatus(lang === 'fr' ? "Profil mis à jour" : "Profile updated");
+    setStatus(t.profileUpdated);
     setTimeout(() => setStatus(null), 3000);
   };
 
@@ -252,7 +252,7 @@ const App: React.FC = () => {
     const updated = { ...profile, onlineBalance: newOnline, offlineBalance: newOffline };
     setProfile(updated);
     storageService.saveProfile(updated);
-    setStatus(lang === 'fr' ? "Transfert Offline réussi" : "Offline top-up success");
+    setStatus(t.offlineSuccess);
     setTimeout(() => setStatus(null), 3000);
   };
 
@@ -317,7 +317,7 @@ const App: React.FC = () => {
       } else {
         const amount = parseFloat(txAmount) || 0;
         if (amount <= 0) {
-          setStatus(lang === 'fr' ? "Montant invalide" : "Invalid amount");
+          setStatus(t.invalidAmount);
           setIsActive(false);
           return;
         }
@@ -328,7 +328,7 @@ const App: React.FC = () => {
           return;
         }
         
-        const signedTx = await walletService.signTransaction(amount);
+        const signedTx = await walletService.signTransaction(amount, profile.currency);
         const result = await nfcService.executeSecurePayment(signedTx);
         
         if (result.success) {
@@ -350,7 +350,7 @@ const App: React.FC = () => {
         }
       }
     } catch (err) {
-      setStatus(lang === 'fr' ? "Erreur NFC" : "NFC Error");
+      setStatus(t.nfcError);
     } finally {
       setIsActive(false);
       setLogs(storageService.getLogs());
@@ -504,7 +504,7 @@ const App: React.FC = () => {
                       </div>
                       <div>
                         <p className={`font-black uppercase text-[10px] tracking-widest ${contrastText}`}>
-                          {log.type === 'PAYMENT' ? t.payment : (log.type === 'RECHARGE' ? t.recharge : (log.type === 'NFC_RECEIVE' ? 'Reçu via NFC' : 'Carte Envoyée'))}
+                          {log.type === 'PAYMENT' ? t.payment : (log.type === 'RECHARGE' ? t.recharge : (log.type === 'NFC_RECEIVE' ? t.nfcReceived : t.cardSent))}
                         </p>
                         <p className="text-[10px] text-zinc-500 font-bold mt-0.5">{new Date(log.timestamp).toLocaleDateString()}</p>
                       </div>
@@ -516,7 +516,7 @@ const App: React.FC = () => {
                         </p>
                       )}
                       {log.type === 'NFC_RECEIVE' && <p className="text-[8px] font-black text-emerald-500 uppercase tracking-widest">{log.metadata?.fullName}</p>}
-                      {log.type === 'PROFILE_SHARE' && <p className="text-[8px] font-black text-blue-500 uppercase tracking-widest">Partagé</p>}
+                      {log.type === 'PROFILE_SHARE' && <p className="text-[8px] font-black text-blue-500 uppercase tracking-widest">{t.shared}</p>}
                     </div>
                   </div>
                 ))
@@ -528,10 +528,10 @@ const App: React.FC = () => {
               <div className="fixed inset-0 z-[1000] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in duration-300">
                 <div className="w-full max-w-sm flex flex-col gap-6">
                   <div className="flex justify-between items-center text-white">
-                    <h2 className="font-black uppercase tracking-widest text-sm">Détails de l'échange</h2>
+                    <h2 className="font-black uppercase tracking-widest text-sm">{lang === 'fr' ? "Détails de l'échange" : "Exchange Details"}</h2>
                     <button onClick={() => setSelectedLog(null)} className="p-2 bg-white/10 rounded-full"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></button>
                   </div>
-                  <ProfileDisplay profile={selectedLog.metadata} isDark={true} />
+                  <ProfileDisplay profile={selectedLog.metadata} isDark={true} lang={lang} />
                 </div>
               </div>
             )}
@@ -592,7 +592,7 @@ const App: React.FC = () => {
               </div>
 
               <div className={`p-6 glass rounded-[2rem] border transition-all ${glassClasses}`}>
-                <p className="text-zinc-500 text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-60">Signaux NFC</p>
+                <p className="text-zinc-500 text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-60">{t.nfcSignals}</p>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <span className={`text-sm font-black uppercase tracking-widest ${contrastText}`}>{t.soundEffects}</span>
@@ -731,7 +731,7 @@ const App: React.FC = () => {
             });
             setLogs(storageService.getLogs());
             setDetectedNfc(null);
-            setStatus("Information enregistrée");
+            setStatus(lang === 'fr' ? "Information enregistrée" : "Information saved");
             setTimeout(() => setStatus(null), 3000);
           }}
         />

@@ -11,14 +11,14 @@ export const walletService = {
    * Generates a signed transaction payload for offline verification.
    * Monotonic counter prevents replay attacks (double-spending).
    */
-  signTransaction: async (amount: number): Promise<TransactionPayload> => {
+  signTransaction: async (amount: number, currency: string = 'EUR'): Promise<TransactionPayload> => {
     const counter = storageService.incrementCounter();
     const payload: TransactionPayload = {
       id: `tx_${Math.random().toString(36).substr(2, 9)}`,
       amount,
       timestamp: Date.now(),
       monotonicCounter: counter,
-      currency: 'EUR'
+      currency
     };
 
     // Simulation of Elliptic Curve Digital Signature (ECDSA) via Secure Enclave

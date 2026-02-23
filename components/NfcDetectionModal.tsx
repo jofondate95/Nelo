@@ -40,7 +40,7 @@ export default function NfcDetectionModal({ data, isDark, lang, onClose, onActio
       <div className="flex-1 p-6 flex flex-col items-center justify-center pb-20">
         {isVcard ? (
           <div className="w-full max-w-sm animate-in slide-in-from-bottom duration-700">
-            <ProfileDisplay profile={data.payload} isDark={true} />
+            <ProfileDisplay profile={data.payload} isDark={true} lang={lang} />
             <div className="mt-8 px-2">
                <button 
                 onClick={onAction}
@@ -67,7 +67,7 @@ export default function NfcDetectionModal({ data, isDark, lang, onClose, onActio
           </div>
         )}
         
-        <p className="mt-12 text-[8px] font-black text-zinc-600 uppercase tracking-[0.4em]">Protocole de lecture Nelo Sécurisé</p>
+        <p className="mt-12 text-[8px] font-black text-zinc-600 uppercase tracking-[0.4em]">{t.nfcProtocol}</p>
       </div>
     </div>
   );

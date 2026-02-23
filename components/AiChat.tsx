@@ -35,9 +35,9 @@ const AiChat: React.FC<Props> = ({ onClose, isDark }) => {
     setIsLoading(true);
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
       const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
+        model: 'gemini-1.5-flash',
         contents: messages.concat({ role: 'user', text: userMsg }).map(m => ({
           role: m.role,
           parts: [{ text: m.text }]
