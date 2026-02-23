@@ -33,8 +33,21 @@ export default function AuthScreen({ onAuthenticated, isRegistered, storedPin, i
     if (code === '1234') { // Mock OTP
       setStep('PIN_SETUP');
     } else {
-      setError('Code invalide (utilisez 1234)');
+      setError(t.invalidCode);
     }
+  };
+
+  const handleCodeInput = (index: number, value: string) => {
+    const digit = value.slice(-1);
+    if (digit && !/^\d$/.test(digit)) return;
+
+    const newCode = code.split('');
+    // Fill with empty strings if needed
+    for (let i = 0; i < 4; i++) {
+      if (newCode[i] === undefined) newCode[i] = '';
+    }
+    newCode[index] = digit;
+    setCode(newCode.join('').slice(0, 4));
   };
 
   const handlePinSetup = () => {
@@ -78,7 +91,7 @@ export default function AuthScreen({ onAuthenticated, isRegistered, storedPin, i
     <div className="space-y-12 animate-in fade-in zoom-in duration-500 text-center">
       <div>
         <h1 className="text-6xl font-black tracking-tighter mb-4">nelo</h1>
-        <p className="text-zinc-500 text-xs font-bold uppercase tracking-[0.2em] opacity-60">Bienvenue sur votre Wallet NFC</p>
+        <p className="text-zinc-500 text-xs font-bold uppercase tracking-[0.2em] opacity-60">{t.welcomeWallet}</p>
       </div>
 
       <div className="space-y-4 w-full">
@@ -86,17 +99,17 @@ export default function AuthScreen({ onAuthenticated, isRegistered, storedPin, i
           onClick={() => setStep('PHONE')}
           className="w-full py-6 rounded-[2rem] bg-emerald-500 text-white font-black text-sm uppercase tracking-widest shadow-2xl shadow-emerald-500/20 active:scale-95 transition-all"
         >
-          S'inscrire
+          {t.signUp}
         </button>
         <button 
           onClick={() => setStep('PIN_ENTRY')}
           className={`w-full py-6 rounded-[2rem] border font-black text-sm uppercase tracking-widest active:scale-95 transition-all ${isDark ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-black/10 text-zinc-900'}`}
         >
-          Se connecter
+          {t.logIn}
         </button>
       </div>
       
-      <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest opacity-40">Sécurisé par protocole Nelo ISO-7816</p>
+      <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest opacity-40">{t.secureAuth}</p>
     </div>
   );
 
@@ -141,7 +154,7 @@ export default function AuthScreen({ onAuthenticated, isRegistered, storedPin, i
             type="text"
             maxLength={1}
             value={code[i] || ''}
-            onChange={(e) => setCode(prev => prev + e.target.value)}
+            onChange={(e) => handleCodeInput(i, e.target.value)}
             className={`w-14 h-20 rounded-2xl border text-3xl font-black text-center focus:outline-none ${isDark ? 'bg-white/5 border-white/10' : 'bg-zinc-50 border-zinc-200'}`}
           />
         ))}

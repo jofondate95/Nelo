@@ -1,13 +1,16 @@
 
 import React from 'react';
 import { UserProfile } from '../types';
+import { Language, translations } from '../translations';
 
 interface Props {
   profile: Partial<UserProfile>;
   isDark: boolean;
+  lang?: Language;
 }
 
-const ProfileDisplay: React.FC<Props> = ({ profile, isDark }) => {
+const ProfileDisplay: React.FC<Props> = ({ profile, isDark, lang = 'fr' }) => {
+  const t = translations[lang];
   const contrastText = isDark ? 'text-white' : 'text-zinc-900';
   const mutedText = isDark ? 'text-zinc-400' : 'text-zinc-500';
   const cardBg = isDark ? 'bg-zinc-900 border-white/5' : 'bg-white border-black/5';
@@ -62,10 +65,10 @@ const ProfileDisplay: React.FC<Props> = ({ profile, isDark }) => {
 
         {(profile.age || profile.maritalStatus || profile.residence) && (
           <div className={`mb-6 p-4 rounded-2xl space-y-2 text-[10px] font-bold uppercase tracking-widest ${isDark ? 'bg-black/20 text-zinc-400' : 'bg-zinc-100/50 text-zinc-500'}`}>
-            {profile.age && <div className="flex justify-between"><span>Âge</span><span className={contrastText}>{profile.age}</span></div>}
-            {profile.maritalStatus && <div className="flex justify-between"><span>Statut</span><span className={contrastText}>{profile.maritalStatus}</span></div>}
-            {profile.childrenCount && <div className="flex justify-between"><span>Enfants</span><span className={contrastText}>{profile.childrenCount}</span></div>}
-            {profile.residence && <div className="flex justify-between"><span>Ville</span><span className={contrastText}>{profile.residence}</span></div>}
+            {profile.age && <div className="flex justify-between"><span>{t.age}</span><span className={contrastText}>{profile.age}</span></div>}
+            {profile.maritalStatus && <div className="flex justify-between"><span>{t.status}</span><span className={contrastText}>{profile.maritalStatus}</span></div>}
+            {profile.childrenCount && <div className="flex justify-between"><span>{t.children}</span><span className={contrastText}>{profile.childrenCount}</span></div>}
+            {profile.residence && <div className="flex justify-between"><span>{t.city}</span><span className={contrastText}>{profile.residence}</span></div>}
           </div>
         )}
 
@@ -73,7 +76,7 @@ const ProfileDisplay: React.FC<Props> = ({ profile, isDark }) => {
            <div className="grid grid-cols-2 gap-3">
              {profile.phone && (
                <a href={`tel:${profile.phone}`} className="flex items-center justify-center gap-2 py-4 bg-emerald-500 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all">
-                 Appeler
+                 {t.call}
                </a>
              )}
              {profile.email && (
